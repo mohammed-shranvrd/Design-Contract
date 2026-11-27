@@ -3,6 +3,7 @@ import { familyById, subtypeOf, type FieldValue } from '../catalog/families';
 import type { ContractData, FamilyId, Party } from './model';
 import { planFromPreset, uid } from './payment';
 import { ARTICLE_TEMPLATES, defaultOrder } from './articles';
+import { LEGACY_SUBTYPE } from '../catalog/families';
 
 export function emptyParty(): Party {
   return { personType: 'natural', name: '', tradeName: '', nationalId: '', registrationNo: '', representative: '', representativeTitle: '', email: '', phone: '', address: '' };
@@ -29,7 +30,7 @@ export function deliverablesFor(family: FamilyId, subtype: string) {
 
 export function newContractData(family: FamilyId, subtype: string, provider?: Party): ContractData {
   const fam = familyById(family)!;
-  const st = subtypeOf(fam, subtype);
+  const st = subtypeOf(fam, LEGACY_SUBTYPE[family]?.[subtype] ?? subtype);
   const milestones = fam.defaults.milestones.map((m) => ({ id: uid('ms'), ...m }));
   return {
     schema: 1,
@@ -40,7 +41,7 @@ export function newContractData(family: FamilyId, subtype: string, provider?: Pa
     scope: { summary: '', fields: defaultFields(family, st.id), clientProvides: '', outOfScope: '' },
     deliverables: deliverablesFor(family, st.id),
     timeline: { startMode: 'on_prepayment', startDate: '', durationDays: fam.defaults.durationDays, milestones, clientResponseDays: 3 },
-    revisions: { rounds: fam.defaults.rounds, extraMode: 'quote', extraFee: 0, approvalDays: 5, deemedApproval: true },
+    revisions: { rounds: fam.defaults.rounds, extraMode: 'quote', extraFee: 0, approvalDays: 5, deemedApproval: true, roundDefinition: '' },
     payment: {
       unit: 'toman',
       total: 0,
@@ -54,7 +55,7 @@ export function newContractData(family: FamilyId, subtype: string, provider?: Pa
       usageScope: '',
       territory: 'worldwide',
       durationYears: 30,
-      sourceFiles: 'not_included',
+      sourceFiles: deliverablesFor(family, st.id).some((dl) => dl.kind === 'source') ? 'included' : 'not_included',
       sourceFee: 0,
       portfolio: 'after_publication',
       portfolioDate: '',
@@ -73,16 +74,20 @@ export function newContractData(family: FamilyId, subtype: string, provider?: Pa
     },
     clauses: ARTICLE_TEMPLATES.map((a) => ({ key: a.key, enabled: a.defaultEnabled, customBody: null, customTitle: null })),
     customClauses: [],
+    serviceItems: [],
     order: defaultOrder(),
   };
 }
 
 /** Upgrades older/partial drafts so the editor can always rely on every key existing. */
 export function hydrate(data: ContractData): ContractData {
-  const base = newContractData(data.family, data.subtype);
+  // Retired subtype ids map onto their current equivalents so old drafts keep working.
+  const subtype = (LEGACY_SUBTYPE[data.family as FamilyId] as Record<string, string> | undefined)?.[data.subtype] ?? data.subtype;
+  const normalized: ContractData = { ...data, subtype: subtype as ContractData['subtype'] };
+  const base = newContractData(normalized.family, normalized.subtype);
   const merged: ContractData = {
     ...base,
-    ...data,
+    ...normalized,
     parties: { provider: { ...base.parties.provider, ...data.parties?.provider }, client: { ...base.parties.client, ...data.parties?.client } },
     scope: { ...base.scope, ...data.scope, fields: { ...base.scope.fields, ...(data.scope?.fields ?? {}) } },
     timeline: { ...base.timeline, ...data.timeline },
@@ -92,6 +97,7 @@ export function hydrate(data: ContractData): ContractData {
     terms: { ...base.terms, ...data.terms },
     deliverables: data.deliverables ?? base.deliverables,
     customClauses: data.customClauses ?? [],
+    serviceItems: data.serviceItems ?? [],
   };
   // clause states for any new template
   const known = new Set((data.clauses ?? []).map((c) => c.key));

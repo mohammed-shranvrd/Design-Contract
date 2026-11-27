@@ -1,9 +1,64 @@
 @import "tailwindcss";
 
+/*
+ * Design tokens — «قرارداد طراحی»
+ *
+ * Art direction: calm, precise, trustworthy. The brand hue is «لاجورد»
+ * (deep Persian blue) — the colour of official documents and trust — with a
+ * warm «زعفران» (saffron) accent used sparingly for highlights and calls to
+ * attention. Neutrals are cool ink greys. Contrast: white on brand-700 ≈ 7:1,
+ * ink-900 on ink-50 ≈ 13:1 (WCAG AA met for all body text).
+ */
+@theme {
+  --color-brand-50: #eef4fb;
+  --color-brand-100: #dce8f6;
+  --color-brand-200: #bcd2ec;
+  --color-brand-300: #8fb3de;
+  --color-brand-400: #5f90cb;
+  --color-brand-500: #3e74b4;
+  --color-brand-600: #2e5c97;
+  --color-brand-700: #264b7c;
+  --color-brand-800: #213d65;
+  --color-brand-900: #1d3352;
+  --color-brand-950: #142239;
+
+  --color-accent-50: #fdf6ec;
+  --color-accent-100: #faead0;
+  --color-accent-200: #f4d69f;
+  --color-accent-300: #eec274;
+  --color-accent-400: #e6ad4c;
+  --color-accent-500: #d99a2b;
+  --color-accent-600: #c2821c;
+  --color-accent-700: #9c6617;
+
+  --color-ink-50: #f7f8fa;
+  --color-ink-100: #eef0f4;
+  --color-ink-200: #dde1e8;
+  --color-ink-300: #c3c9d4;
+  --color-ink-400: #9aa3b2;
+  --color-ink-500: #6e7889;
+  --color-ink-600: #556073;
+  --color-ink-700: #414b5d;
+  --color-ink-800: #2e3645;
+  --color-ink-900: #1c2331;
+  --color-ink-950: #10141d;
+
+  --color-ok-50: #ecfdf3;
+  --color-ok-500: #12b76a;
+  --color-ok-700: #0e8345;
+
+  --color-danger-50: #fef3f2;
+  --color-danger-500: #e04f44;
+  --color-danger-700: #b42318;
+
+  --shadow-card: 0 1px 2px rgb(16 20 29 / 0.05), 0 4px 16px rgb(16 20 29 / 0.07);
+  --shadow-pop: 0 8px 32px rgb(16 20 29 / 0.16);
+
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
 :root {
   color-scheme: light;
-  --bg: #f6f7f9;
-  --ink: #0f172a;
 }
 
 * {
@@ -19,11 +74,30 @@ body,
 body {
   margin: 0;
   font-family: "Lahzeh", system-ui, "Segoe UI", sans-serif;
-  color: var(--ink);
-  background: var(--bg);
+  color: var(--color-ink-900);
+  background: var(--color-ink-50);
   line-height: 1.9;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+/* Buttons, inputs and selects inherit the product font. */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+::selection {
+  background: var(--color-brand-200);
+}
+
+/* Visible, consistent focus for keyboard users. */
+:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
+  border-radius: 6px;
 }
 
 /* Numbers and Latin stay upright; Persian text flows RTL. */
@@ -33,14 +107,34 @@ body {
   unicode-bidi: isolate;
 }
 
+/* Motion tokens: purposeful, short, transform/opacity only. */
+.fade-up {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.55s var(--ease-out-quart),
+    transform 0.55s var(--ease-out-quart);
+}
+.fade-up.is-in {
+  opacity: 1;
+  transform: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.001ms !important;
     transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .fade-up {
+    opacity: 1;
+    transform: none;
   }
 }
 
-/* Document preview typography (screen mirror of the PDF). */
+/* ---- Document preview (screen mirror of the PDF) ---- */
 .doc {
   font-size: 15px;
   line-height: 2;
@@ -69,13 +163,13 @@ body {
 }
 .doc th,
 .doc td {
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--color-ink-200);
   padding: 6px 10px;
   text-align: right;
   vertical-align: top;
 }
 .doc th {
-  background: #f1f5f9;
+  background: var(--color-ink-100);
   font-weight: 700;
 }
 .doc .kv {
@@ -86,22 +180,36 @@ body {
   margin: 0.4rem 0;
 }
 .doc .kv dt {
-  color: #475569;
+  color: var(--color-ink-500);
   font-weight: 600;
 }
 .doc .label {
-  color: #64748b;
+  color: var(--color-ink-500);
   font-weight: 700;
   margin-left: 0.5rem;
 }
 .doc .note {
-  color: #b45309;
-  background: #fffbeb;
-  border: 1px solid #fde68a;
+  color: var(--color-accent-700);
+  background: var(--color-accent-50);
+  border: 1px solid var(--color-accent-200);
   border-radius: 8px;
   padding: 8px 12px;
   font-size: 13px;
 }
 .doc .edited {
-  color: #7c3aed;
+  color: var(--color-brand-600);
+}
+
+/* ---- Landing page ---- */
+.hero-bg {
+  background:
+    radial-gradient(1100px 480px at 85% -10%, rgb(46 92 151 / 0.14), transparent 60%),
+    radial-gradient(900px 420px at 8% 110%, rgb(217 154 43 / 0.1), transparent 60%),
+    linear-gradient(180deg, #f9fafc 0%, #f2f5f9 100%);
+}
+.grid-texture {
+  background-image:
+    linear-gradient(rgb(28 35 49 / 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(28 35 49 / 0.035) 1px, transparent 1px);
+  background-size: 44px 44px;
 }

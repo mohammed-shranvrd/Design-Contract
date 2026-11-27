@@ -5,7 +5,7 @@
  */
 import type { MoneyUnit } from '../lib/format';
 
-export type FamilyId = 'graphic' | 'content' | 'uiux' | 'web' | 'motion';
+export type FamilyId = 'graphic' | 'content' | 'uiux' | 'web' | 'software' | 'motion';
 
 export type PersonType = 'natural' | 'legal';
 
@@ -88,6 +88,18 @@ export interface CustomClause {
   body: string;
 }
 
+/** An additional independent service item within one contract (spec 7.8). */
+export interface ServiceItem {
+  id: string;
+  /** Stable subtype id from the services catalog. */
+  subtypeId: string;
+  /** Item title as shown in the contract table. */
+  title: string;
+  /** Plain-language scope note for this item. */
+  note: string;
+  qty: number;
+}
+
 export interface ContractData {
   schema: 1;
   family: FamilyId;
@@ -115,6 +127,8 @@ export interface ContractData {
     extraFee: number; // rial
     approvalDays: number;
     deemedApproval: boolean;
+    /** How one revision round is defined (plain language, shown to the client). */
+    roundDefinition: string;
   };
   payment: {
     unit: MoneyUnit;
@@ -148,6 +162,8 @@ export interface ContractData {
   };
   clauses: ClauseState[];
   customClauses: CustomClause[];
+  /** Optional additional service items (each independent, printed in the subject article). */
+  serviceItems?: ServiceItem[];
   /** Order of article keys (template + custom). */
   order: string[];
 }

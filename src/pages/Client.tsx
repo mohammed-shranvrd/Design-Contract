@@ -169,12 +169,12 @@ export function ClientPage() {
 
   return (
     <div className="min-h-full">
-      <header className="bg-slate-900 text-white">
+      <header className="bg-brand-700 text-white">
         <div className="max-w-3xl mx-auto px-4 py-5">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div>
               <h1 className="text-lg font-bold">{payload.title}</h1>
-              <p className="text-xs text-slate-300 num mt-1">
+              <p className="text-xs text-ink-300 num mt-1">
                 {payload.ref_code} · نسخه {payload.version_no}
                 {payload.client_label ? ` · ${payload.client_label}` : ""}
               </p>
@@ -200,7 +200,7 @@ export function ClientPage() {
         {multiple && !clientAccepted && (
           <Card className="mb-4">
             <h2 className="font-bold mb-1">روش پرداخت را انتخاب کنید</h2>
-            <p className="text-xs text-slate-400 mb-3">یکی از روش‌های پیشنهادی ارائه‌دهنده را برگزینید؛ قرارداد بر همان اساس نهایی می‌شود.</p>
+            <p className="text-xs text-ink-400 mb-3">یکی از روش‌های پیشنهادی ارائه‌دهنده را برگزینید؛ قرارداد بر همان اساس نهایی می‌شود.</p>
             <div className="grid gap-2">
               {variantKeys.map((k) => {
                 const d = payload.docs[k];
@@ -208,10 +208,10 @@ export function ClientPage() {
                   <button
                     key={k}
                     onClick={() => pickOption(k)}
-                    className={`text-right p-3 rounded-xl border ${optionKey === k ? "bg-slate-900 text-white border-slate-900" : "bg-white border-slate-300 hover:bg-slate-50"}`}
+                    className={`text-right p-3 rounded-xl border ${optionKey === k ? "bg-brand-700 text-white border-brand-700" : "bg-white border-ink-300 hover:bg-ink-50"}`}
                   >
                     <div className="font-semibold">{d.choice?.label ?? k}</div>
-                    <ul className={`text-xs mt-1 space-y-0.5 ${optionKey === k ? "text-slate-300" : "text-slate-500"}`}>
+                    <ul className={`text-xs mt-1 space-y-0.5 ${optionKey === k ? "text-ink-300" : "text-ink-500"}`}>
                       {(d.choice?.lines ?? []).map((l, i) => (
                         <li key={i}>• {l}</li>
                       ))}
@@ -227,12 +227,12 @@ export function ClientPage() {
           <Card className="text-center py-8">
             <div className="text-4xl mb-3">✅</div>
             <h2 className="text-xl font-bold mb-2">پذیرش شما ثبت شد</h2>
-            <p className="text-sm text-slate-500 mb-4">
+            <p className="text-sm text-ink-500 mb-4">
               {providerAccepted
                 ? "قرارداد با پذیرش دو طرف نهایی شد. می‌توانید نسخه PDF را دانلود کنید."
                 : "حالا ارائه‌دهنده نیز باید نسخه همین متن را تأیید کند تا قرارداد نهایی شود. نتیجه از طریق ایمیل به شما اعلام می‌شود."}
             </p>
-            <div className="text-xs text-slate-400 break-all bg-slate-50 rounded-lg p-3" dir="ltr">
+            <div className="text-xs text-ink-400 break-all bg-ink-50 rounded-lg p-3" dir="ltr">
               {chosenHash}
             </div>
             <Button className="mt-4" onClick={download} disabled={busy}>
@@ -254,26 +254,26 @@ export function ClientPage() {
             {!clientAccepted && (
               <Card className="mb-4">
                 <h2 className="font-bold mb-1">پذیرش قرارداد</h2>
-                <p className="text-xs text-slate-400 mb-3">
-                  با پذیرش، نسخه انتخابی همین متن (شماره نسخه {payload.version_no}) همراه با اثر انگشت دیجیتال، زمان و نام شما ثبت می‌شود.
+                <p className="text-xs text-ink-400 mb-3">
+                  با پذیرش، «سوابق ثبت پذیرش نسخه» شامل شماره نسخه {payload.version_no}، اثر انگشت رمزنگاری متن (SHA-256)، زمان و نام ثبت‌شده شما ذخیره می‌شود. این ثبت، امضای الکترونیکی قانونی نیست؛ بلکه اعلام پذیرش شما نزد طرفین است.
                 </p>
                 <div className="mb-3">
-                  <span className="block text-sm font-semibold text-slate-700 mb-1">نام و نام خانوادگی (همان‌گونه که در قرارداد آمده)</span>
+                  <span className="block text-sm font-semibold text-ink-700 mb-1">نام و نام خانوادگی (همان‌گونه که در قرارداد آمده)</span>
                   <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="مثلاً سارا محمدی" />
                 </div>
                 <label className="flex items-start gap-2 text-sm mb-3">
                   <input type="checkbox" className="mt-1.5" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
-                  <span>متن قرارداد را مطالعه کردم و تمام بندهای آن، از جمله مبلغ و روش پرداخت، را می‌پذیرم. این پذیرش از نظر طرفین به‌منزله امضای قرارداد است.</span>
+                  <span>متن قرارداد را مطالعه کردم و تمام بندهای آن، از جمله مبلغ و روش پرداخت، را می‌پذیرم. این کنش، ثبت اعلام پذیرش نسخه است.</span>
                 </label>
                 <Button className="w-full" disabled={busy || !name.trim() || !agree} onClick={accept}>
-                  ثبت پذیرش قرارداد
+                  ثبت اعلام پذیرش
                 </Button>
               </Card>
             )}
 
             <Card>
               <h2 className="font-bold mb-2">نظر یا درخواست تغییر</h2>
-              <p className="text-xs text-slate-400 mb-3">اگر بخشی از قرارداد نیاز به گفتگو یا اصلاح دارد، پیش از پذیرش اینجا بنویسید.</p>
+              <p className="text-xs text-ink-400 mb-3">اگر بخشی از قرارداد نیاز به گفتگو یا اصلاح دارد، پیش از پذیرش اینجا بنویسید.</p>
               <div className="flex gap-2 flex-wrap mb-3">
                 <Button variant="ghost" onClick={() => { setCommentOpen(!commentOpen); setChangesOpen(false); }}>
                   ثبت نظر روی متن
@@ -284,7 +284,7 @@ export function ClientPage() {
               </div>
               {commentOpen && (
                 <div>
-                  <span className="block text-sm font-semibold text-slate-700 mb-1">متن پیام</span>
+                  <span className="block text-sm font-semibold text-ink-700 mb-1">متن پیام</span>
                   <Textarea rows={3} value={commentBody} onChange={(e) => setCommentBody(e.target.value)} placeholder="مثلاً: در ماده ۳ اصلاحات، سقف نوبت‌ها کم است." />
                   <label className="flex items-center gap-2 text-sm mt-2 mb-3">
                     <input type="checkbox" checked={commentKind === "change_request"} onChange={(e) => setCommentKind(e.target.checked ? "change_request" : "comment")} />
@@ -295,7 +295,7 @@ export function ClientPage() {
               )}
               {changesOpen && (
                 <div>
-                  <span className="block text-sm font-semibold text-slate-700 mb-1">چه چیزهایی باید تغییر کند؟</span>
+                  <span className="block text-sm font-semibold text-ink-700 mb-1">چه چیزهایی باید تغییر کند؟</span>
                   <Textarea rows={4} value={changesBody} onChange={(e) => setChangesBody(e.target.value)} placeholder="تغییرات موردنظر را دقیق بنویسید…" />
                   <Button className="mt-2" variant="danger" onClick={sendChanges} disabled={busy || !changesBody.trim()}>
                     ارسال درخواست تغییر
@@ -306,9 +306,9 @@ export function ClientPage() {
           </>
         )}
 
-        <p className="text-xs text-slate-400 text-center mt-8 leading-6">
+        <p className="text-xs text-ink-400 text-center mt-8 leading-6">
           این صفحه از طریق پیوند خصوصی ارائه‌دهنده باز شده است؛ نیازی به ثبت‌نام یا رمز نیست.
-          هر پذیرش با زمان، نشانی شبکه و اثر انگشت دیجیتال متن ثبت می‌شود.
+          هر پذیرش با زمان، نشانی شبکه و اثر انگشت رمزنگاری متن (SHA-256) در «سوابق ثبت پذیرش نسخه» ذخیره می‌شود؛ این ثبت جایگزین امضای الکترونیکی نیست.
         </p>
       </main>
     </div>

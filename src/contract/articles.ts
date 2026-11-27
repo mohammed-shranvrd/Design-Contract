@@ -149,6 +149,17 @@ export const ARTICLE_TEMPLATES: ArticleTemplate[] = [
       ];
       if (d.scope.summary.trim()) out.push(`شرح سفارش: ${d.scope.summary.trim()}`);
       out.push({ t: 'kv', rows });
+      const items = d.serviceItems ?? [];
+      if (items.length > 0) {
+        out.push(`${C} علاوه بر خدمت اصلی، آیتم‌های خدمت جدول زیر را نیز سفارش می‌دهد. هر آیتم مستقل است و شرح و تعداد آن به‌صورت جداگانه در همین ماده مشخص شده است.`);
+        const itemRows = items.map((it, i) => {
+          const [famId, subId] = String(it.subtypeId).split(':');
+          const famIt = familyById(famId ?? '');
+          const subIt = famIt ? subtypeOf(famIt, subId ?? '') : null;
+          return [n(i + 1), subIt ? subIt.title : it.title, it.note || '—', n(it.qty)];
+        });
+        out.push({ t: 'table', head: ['ردیف', 'خدمت', 'شرح و محدوده', 'تعداد'], rows: itemRows, widths: [0.6, 1.7, 3.5, 0.7], numericCols: [0, 3] });
+      }
       for (const f of fields.filter((x) => x.type === 'textarea')) {
         const v = String(d.scope.fields[f.id] ?? '').trim();
         if (!v) continue;

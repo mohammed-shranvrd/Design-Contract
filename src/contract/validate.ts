@@ -58,6 +58,16 @@ export function validateContract(d: ContractData): Issue[] {
   }
 
   if (d.deliverables.length === 0) out.push({ section: 'deliverables', message: 'دست‌کم یک خروجی تعریف کنید.' });
+
+  for (const it of d.serviceItems ?? []) {
+    if (!it.title.trim()) out.push({ section: 'scope', field: `items.${it.id}`, message: 'عنوان هر آیتم خدمت را بنویسید.' });
+    if (!Number.isFinite(it.qty) || it.qty < 1) out.push({ section: 'scope', field: `items.${it.id}`, message: `تعداد آیتم «${it.title.trim() || 'بدون عنوان'}» دست‌کم ۱ است.` });
+    const [famId, subId] = String(it.subtypeId).split(':');
+    const famItem = familyById(famId ?? '');
+    if (!famItem || !famItem.subtypes.some((x) => x.id === subId)) {
+      out.push({ section: 'scope', field: `items.${it.id}`, message: 'آیتم خدمت نامعتبر است؛ آن را دوباره انتخاب کنید.' });
+    }
+  }
   d.deliverables.forEach((x, i) => {
     if (!x.title.trim()) out.push({ section: 'deliverables', field: `${x.id}.title`, message: `عنوان خروجی ردیف ${faDigits(i + 1)} خالی است.` });
     if (!x.description.trim()) out.push({ section: 'deliverables', field: `${x.id}.description`, message: `برای «${x.title || 'خروجی'}» توضیح ساده بنویسید تا کارفرما بداند چه دریافت می‌کند.` });

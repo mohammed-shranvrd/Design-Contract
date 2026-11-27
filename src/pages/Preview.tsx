@@ -56,9 +56,9 @@ interface EventRow {
 
 const EVENT_LABEL: Record<string, string> = {
   created: "ایجاد قرارداد",
-  sent: "ارسال نسخه به کارفرما",
-  viewed: "مشاهده توسط کارفرما",
-  client_accepted: "پذیرش کارفرما",
+  sent: "ارسال نسخه به سفارش‌دهنده",
+  viewed: "مشاهده توسط سفارش‌دهنده",
+  client_accepted: "پذیرش سفارش‌دهنده",
   provider_accepted: "پذیرش ارائه‌دهنده",
   agreed: "نهایی‌شدن قرارداد",
   comment: "ثبت نظر",
@@ -134,7 +134,7 @@ export function PreviewPage() {
     draft: "پیش‌نویس",
     sent: "ارسال‌شده",
     changes_requested: "درخواست تغییر",
-    client_accepted: "تأیید کارفرما",
+    client_accepted: "تأیید سفارش‌دهنده",
     agreed: "منعقد‌شده",
     completed: "تکمیل‌شده",
     cancelled: "لغو‌شده",
@@ -154,7 +154,7 @@ export function PreviewPage() {
       setMsg({ tone: "error", text: `خطا در ارسال: ${res.error}` });
       return;
     }
-    setMsg({ tone: "info", text: "نسخه برای کارفرما ارسال شد. حالا پیوند خصوصی را بسازید و برایش بفرستید." });
+    setMsg({ tone: "info", text: "نسخه برای سفارش‌دهنده ارسال شد. حالا پیوند خصوصی را بسازید و برایش بفرستید." });
     // Reload version data
     const { data: v } = await supabase.from("contract_versions").select("id,version_no,kind,state,docs,doc_hashes,created_at").eq("id", res.version_id).single();
     if (v) setVersion(v as Version);
@@ -239,7 +239,7 @@ export function PreviewPage() {
                 versionNo: version.version_no,
                 contentHash: hash,
                 rows: acceptances.map((a) => ({
-                  role: a.party === "client" ? "کارفرما" : "ارائه‌دهنده",
+                  role: a.party === "client" ? "سفارش‌دهنده" : "ارائه‌دهنده",
                   name: a.accepted_name,
                   at: formatDateTime(a.accepted_at),
                 })),
@@ -260,16 +260,16 @@ export function PreviewPage() {
       <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
         <div>
           <h1 className="text-xl font-bold">{row.title || "قرارداد"}</h1>
-          <p className="text-xs text-slate-400 num mt-1">
+          <p className="text-xs text-ink-400 num mt-1">
             {row.ref_code} · {statusFa[row.status] ?? row.status}
           </p>
         </div>
         <div className="flex gap-2">
-          <Link to={`/c/${id}`}>
+          <Link to={`/app/c/${id}`}>
             <Button variant="ghost">بازگشت به ویرایش</Button>
           </Link>
           {!sent && docs && (
-            <Button onClick={doSend} disabled={busy}>ارسال به کارفرما</Button>
+            <Button onClick={doSend} disabled={busy}>ارسال برای سفارش‌دهنده</Button>
           )}
         </div>
       </div>
@@ -279,20 +279,20 @@ export function PreviewPage() {
       {/* Share link */}
       {(sent || row.status === "sent") && (
         <Card className="mb-4">
-          <h2 className="font-bold mb-2">پیوند خصوصی کارفرما</h2>
+          <h2 className="font-bold mb-2">پیوند خصوصی سفارش‌دهنده</h2>
           {shareUrl ? (
             <div>
-              <p className="text-xs text-slate-400 mb-2">این پیوند را برای کارفرما بفرستید. او بدون ثبت‌نام می‌تواند متن را بخواند، نظر بدهد و بپذیرد. پیوند ۳۰ روز اعتبار دارد.</p>
+              <p className="text-xs text-ink-400 mb-2">این پیوند را برای سفارش‌دهنده بفرستید. او بدون ثبت‌نام می‌تواند متن را بخواند، نظر بدهد و بپذیرد. پیوند ۳۰ روز اعتبار دارد.</p>
               <div className="flex gap-2 items-center flex-wrap">
-                <code dir="ltr" className="text-xs bg-slate-100 rounded-lg px-3 py-2 break-all flex-1 min-w-0">{shareUrl}</code>
+                <code dir="ltr" className="text-xs bg-ink-100 rounded-lg px-3 py-2 break-all flex-1 min-w-0">{shareUrl}</code>
                 <Button variant="ghost" onClick={() => navigator.clipboard.writeText(shareUrl)}>کپی</Button>
                 <Button variant="danger" onClick={revokeLink} disabled={busy}>لغو پیوند</Button>
               </div>
             </div>
           ) : (
             <div className="flex items-center gap-2 flex-wrap">
-              <p className="text-xs text-slate-400 flex-1">پیوندی فعال نیست. با ساخت پیوند، کارفرما بدون حساب کاربری به متن دسترسی پیدا می‌کند.</p>
-              <Button onClick={createLink} disabled={busy}>ساخت پیوند کارفرما</Button>
+              <p className="text-xs text-ink-400 flex-1">پیوندی فعال نیست. با ساخت پیوند، سفارش‌دهنده بدون حساب کاربری به متن دسترسی پیدا می‌کند.</p>
+              <Button onClick={createLink} disabled={busy}>ساخت پیوند سفارش‌دهنده</Button>
             </div>
           )}
         </Card>
@@ -303,29 +303,29 @@ export function PreviewPage() {
         <Card className="mb-4">
           <h2 className="font-bold mb-2">وضعیت پذیرش (نسخه {faDigits(version!.version_no)})</h2>
           <div className="grid sm:grid-cols-2 gap-3 mb-3">
-            <div className="rounded-xl border border-slate-200 p-3">
-              <div className="text-sm font-semibold mb-1">کارفرما {row.client_label && `— ${row.client_label}`}</div>
+            <div className="rounded-xl border border-ink-200 p-3">
+              <div className="text-sm font-semibold mb-1">سفارش‌دهنده {row.client_label && `— ${row.client_label}`}</div>
               {clientAcc ? (
                 <p className="text-xs text-emerald-700">
                   ✓ پذیرفت — {clientAcc.accepted_name} · {formatDateTime(clientAcc.accepted_at)}
                 </p>
               ) : (
-                <p className="text-xs text-slate-400">هنوز پذیرش ثبت نشده.</p>
+                <p className="text-xs text-ink-400">هنوز پذیرش ثبت نشده.</p>
               )}
             </div>
-            <div className="rounded-xl border border-slate-200 p-3">
+            <div className="rounded-xl border border-ink-200 p-3">
               <div className="text-sm font-semibold mb-1">شما (ارائه‌دهنده)</div>
               {providerAcc ? (
                 <p className="text-xs text-emerald-700">✓ پذیرفتید — {formatDateTime(providerAcc.accepted_at)}</p>
               ) : clientAcc ? (
                 <Button onClick={acceptProvider} disabled={busy}>من نیز این نسخه را می‌پذیرم</Button>
               ) : (
-                <p className="text-xs text-slate-400">پس از پذیرش کارفرما، نسخه انتخابی او را تأیید کنید.</p>
+                <p className="text-xs text-ink-400">پس از پذیرش سفارش‌دهنده، نسخه انتخابی او را تأیید کنید.</p>
               )}
             </div>
           </div>
           {clientAcc && (
-            <div className="text-xs text-slate-400 break-all bg-slate-50 rounded-lg p-3" dir="ltr">
+            <div className="text-xs text-ink-400 break-all bg-ink-50 rounded-lg p-3" dir="ltr">
               {version?.doc_hashes?.[clientAcc.option_key]}
             </div>
           )}
@@ -336,14 +336,14 @@ export function PreviewPage() {
       {(sent || comments.length > 0) && (
         <Card className="mb-4">
           <h2 className="font-bold mb-2">گفتگو و نظرات</h2>
-          {comments.length === 0 && <p className="text-xs text-slate-400 mb-2">هنوز نظری ثبت نشده است.</p>}
+          {comments.length === 0 && <p className="text-xs text-ink-400 mb-2">هنوز نظری ثبت نشده است.</p>}
           <div className="space-y-2 mb-3">
             {comments.map((c) => (
-              <div key={c.id} className={`rounded-xl border p-3 text-sm ${c.author === "client" ? "bg-slate-50 border-slate-200" : "bg-sky-50 border-sky-200"}`}>
+              <div key={c.id} className={`rounded-xl border p-3 text-sm ${c.author === "client" ? "bg-ink-50 border-ink-200" : "bg-sky-50 border-sky-200"}`}>
                 <div className="flex items-center gap-2 mb-1">
-                  <Badge tone={c.author === "client" ? "neutral" : "blue"}>{c.author === "client" ? "کارفرما" : "شما"}</Badge>
+                  <Badge tone={c.author === "client" ? "neutral" : "blue"}>{c.author === "client" ? "سفارش‌دهنده" : "شما"}</Badge>
                   {c.kind === "change_request" && <Badge tone="amber">درخواست تغییر</Badge>}
-                  <span className="text-xs text-slate-400">{formatDateTime(c.created_at)}</span>
+                  <span className="text-xs text-ink-400">{formatDateTime(c.created_at)}</span>
                 </div>
                 <p className="whitespace-pre-wrap">{c.body}</p>
               </div>
@@ -372,7 +372,7 @@ export function PreviewPage() {
                 <button
                   key={k}
                   onClick={() => setVariantKey(k)}
-                  className={`px-3 py-1.5 rounded-lg text-sm border ${activeKey === k ? "bg-slate-900 text-white border-slate-900" : "border-slate-300 hover:bg-slate-50"}`}
+                  className={`px-3 py-1.5 rounded-lg text-sm border ${activeKey === k ? "bg-brand-700 text-white border-brand-700" : "border-ink-300 hover:bg-ink-50"}`}
                 >
                   {docs?.[k]?.choice?.label ?? version?.docs?.[k]?.choice?.label ?? k}
                 </button>
@@ -380,7 +380,7 @@ export function PreviewPage() {
             </div>
           )}
           <DocView doc={activeDoc} />
-          {version && <p className="text-xs text-slate-400 mt-3">این نسخه در {formatJalaliLong(version.created_at.slice(0, 10))} ارسال شده و متن آن تغییرناپذیر است. برای اصلاح، کارفرما درخواست تغییر می‌دهد و نسخه جدید (پیوست) ارسال می‌کنید.</p>}
+          {version && <p className="text-xs text-ink-400 mt-3">این نسخه در {formatJalaliLong(version.created_at.slice(0, 10))} ارسال شده و متن آن تغییرناپذیر است. برای اصلاح، سفارش‌دهنده درخواست تغییر می‌دهد و نسخه جدید (پیوست) ارسال می‌کنید.</p>}
         </Card>
       )}
 
@@ -389,12 +389,12 @@ export function PreviewPage() {
         <h2 className="font-bold mb-2">تاریخچه رویدادها</h2>
         <ul className="text-sm space-y-1">
           {events.map((e) => (
-            <li key={e.id} className="flex items-center gap-2 text-slate-600">
-              <span className="text-xs text-slate-400 num shrink-0">{formatDateTime(e.created_at)}</span>
+            <li key={e.id} className="flex items-center gap-2 text-ink-600">
+              <span className="text-xs text-ink-400 num shrink-0">{formatDateTime(e.created_at)}</span>
               <span>{EVENT_LABEL[e.kind] ?? e.kind}</span>
             </li>
           ))}
-          {events.length === 0 && <li className="text-xs text-slate-400">رویدادی ثبت نشده است.</li>}
+          {events.length === 0 && <li className="text-xs text-ink-400">رویدادی ثبت نشده است.</li>}
         </ul>
       </Card>
     </div>
