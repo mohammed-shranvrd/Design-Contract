@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --bg: #f6f7f9;
+  --ink: #0f172a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: "Lahzeh", system-ui, "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.9;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Numbers and Latin stay upright; Persian text flows RTL. */
+.num {
+  font-feature-settings: "tnum";
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* Document preview typography (screen mirror of the PDF). */
+.doc {
+  font-size: 15px;
+  line-height: 2;
+}
+.doc h1 {
+  font-size: 19px;
+  font-weight: 700;
+  margin: 0 0 0.4rem;
+}
+.doc h2 {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 1.1rem 0 0.4rem;
+}
+.doc p {
+  margin: 0 0 0.5rem;
+}
+.doc .article-title {
+  font-weight: 700;
+}
+.doc table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  margin: 0.5rem 0;
+}
+.doc th,
+.doc td {
+  border: 1px solid #cbd5e1;
+  padding: 6px 10px;
+  text-align: right;
+  vertical-align: top;
+}
+.doc th {
+  background: #f1f5f9;
+  font-weight: 700;
+}
+.doc .kv {
+  display: grid;
+  grid-template-columns: 11rem 1fr;
+  gap: 2px 12px;
+  font-size: 13.5px;
+  margin: 0.4rem 0;
+}
+.doc .kv dt {
+  color: #475569;
+  font-weight: 600;
+}
+.doc .label {
+  color: #64748b;
+  font-weight: 700;
+  margin-left: 0.5rem;
+}
+.doc .note {
+  color: #b45309;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+.doc .edited {
+  color: #7c3aed;
+}

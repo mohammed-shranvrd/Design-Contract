@@ -1,0 +1,15 @@
+node_modules/
+dist/
+scratch/
+coverage/
+.env
+.env.*
+!.env.example
+public/fonts/
+*.local
+.DS_Store
+test-results/
+playwright-report/
+supabase/.temp/
+supabase/.branches/
+tsconfig.tsbuildinfo
