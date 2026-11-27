@@ -29,6 +29,7 @@ function BlockView({ b }: { b: Block }) {
   }
   if (b.t === "table") {
     return (
+      <div className="doc-table-wrap">
       <table>
         <thead>
           <tr>
@@ -49,6 +50,7 @@ function BlockView({ b }: { b: Block }) {
           ))}
         </tbody>
       </table>
+      </div>
     );
   }
   // kv
